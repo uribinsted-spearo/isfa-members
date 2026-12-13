@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       ISFA Members
  * Description:       Membership management for ISFA: member records, expiry and renewals, staff screens and ManyChat sync.
- * Version:           0.0.1
+ * Version:           0.1.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            BNS Web Marketing
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ISFA_MEMBERS_VERSION', '0.0.1' );
+define( 'ISFA_MEMBERS_VERSION', '0.1.0' );
 define( 'ISFA_MEMBERS_FILE', __FILE__ );
 define( 'ISFA_MEMBERS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ISFA_MEMBERS_URL', plugin_dir_url( __FILE__ ) );

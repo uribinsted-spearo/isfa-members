@@ -1,0 +1,55 @@
+# After every push to main: run the checks, then ask Cloudways to pull main into the staging app.
+# Needs repository secrets CLOUDWAYS_EMAIL and CLOUDWAYS_API_KEY, and variable CLOUDWAYS_SERVER_ID.
+name: Deploy to staging
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CLOUDWAYS_APP_ID: "6835380"
+  GIT_URL: git@github.com:uribinsted-spearo/isfa-members.git
+  DEPLOY_PATH: wp-content/plugins/isfa-members
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP syntax
+        run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Date rules
+        run: php tests/test-dates.php
+
+  deploy:
+    needs: check
+    if: vars.CLOUDWAYS_SERVER_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull on Cloudways
+        env:
+          CW_EMAIL: ${{ secrets.CLOUDWAYS_EMAIL }}
+          CW_KEY: ${{ secrets.CLOUDWAYS_API_KEY }}
+          CW_SERVER: ${{ vars.CLOUDWAYS_SERVER_ID }}
+        run: |
+          set -euo pipefail
+          token=$(curl -sf -X POST https://api.cloudways.com/api/v1/oauth/access_token \
+            --data-urlencode "email=$CW_EMAIL" --data-urlencode "api_key=$CW_KEY" | jq -r .access_token)
+          [ -n "$token" ] && [ "$token" != null ] || { echo "Cloudways login failed"; exit 1; }
+          curl -sf -X POST https://api.cloudways.com/api/v1/git/pull \
+            -H "Authorization: Bearer $token" \
+            --data-urlencode "server_id=$CW_SERVER" \
+            --data-urlencode "app_id=$CLOUDWAYS_APP_ID" \
+            --data-urlencode "git_url=$GIT_URL" \
+            --data-urlencode "branch_name=main" \
+            --data-urlencode "deploy_path=$DEPLOY_PATH"
+          echo
+          echo "Pull requested."

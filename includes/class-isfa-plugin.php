@@ -39,7 +39,18 @@ final class ISFA_Plugin {
 			add_action( 'admin_notices', array( $this, 'notice_missing_woocommerce' ) );
 			return;
 		}
-		// Modules (member record, expiry engine, admin screens, ManyChat sync) are added here in phase 1.
+		require_once ISFA_MEMBERS_DIR . 'includes/class-isfa-member.php';
+		require_once ISFA_MEMBERS_DIR . 'includes/class-isfa-membership.php';
+		new ISFA_Membership();
+
+		if ( is_admin() ) {
+			require_once ISFA_MEMBERS_DIR . 'includes/class-isfa-admin-settings.php';
+			new ISFA_Admin_Settings();
+		}
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			require_once ISFA_MEMBERS_DIR . 'includes/class-isfa-cli.php';
+			WP_CLI::add_command( 'isfa', 'ISFA_CLI' );
+		}
 	}
 
 	/**
@@ -53,9 +64,12 @@ final class ISFA_Plugin {
 	}
 
 	/**
-	 * Runs on activation. Schedules nothing and changes no data yet.
+	 * Runs on activation: schedules the daily status refresh. Changes no member data.
 	 */
 	public static function activate() {
+		require_once ISFA_MEMBERS_DIR . 'includes/class-isfa-member.php';
+		require_once ISFA_MEMBERS_DIR . 'includes/class-isfa-membership.php';
+		ISFA_Membership::schedule();
 		update_option( 'isfa_members_version', ISFA_MEMBERS_VERSION );
 	}
 
