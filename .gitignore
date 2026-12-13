@@ -1,0 +1,12 @@
+# Never commit member data or secrets
+*.csv
+*.xlsx
+*.sql
+*.zip
+.env
+# Tooling
+/vendor/
+/node_modules/
+.DS_Store
+.idea/
+.vscode/
